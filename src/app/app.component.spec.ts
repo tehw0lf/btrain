@@ -19,7 +19,7 @@ class ApiServiceStub {
 describe('AppComponent', () => {
   let api: ApiServiceStub;
 
-  const createComponent = () => {
+  const createFixture = () => {
     api = new ApiServiceStub();
     TestBed.configureTestingModule({
       imports: [AppComponent],
@@ -28,8 +28,41 @@ describe('AppComponent', () => {
         { provide: ApiService, useValue: api },
       ],
     });
-    return TestBed.createComponent(AppComponent).componentInstance;
+    return TestBed.createComponent(AppComponent);
   };
+
+  const createComponent = () => createFixture().componentInstance;
+
+  describe('footer', () => {
+    it('links to the imprint and privacy policy pages in a new tab', async () => {
+      const fixture = createFixture();
+      await fixture.whenStable();
+
+      const links = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('footer a'),
+      ).map((a) => ({
+        label: a.textContent?.trim(),
+        href: a.getAttribute('href'),
+        target: a.getAttribute('target'),
+        rel: a.getAttribute('rel'),
+      }));
+
+      expect(links).toEqual([
+        {
+          label: 'Impressum',
+          href: 'https://legal.tehwolf.de/impressum',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        {
+          label: 'Datenschutz',
+          href: 'https://legal.tehwolf.de/datenschutz',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+      ]);
+    });
+  });
 
   describe('displayableGas', () => {
     it('reports no claimable gas before a response arrives', () => {
